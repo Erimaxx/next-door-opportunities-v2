@@ -218,3 +218,31 @@ footer p {
     font-size: 26px;
   }
 }
+.opportunity-card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #dcece4;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+  transition: 0.25s ease;
+}
+
+.opportunity-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.card-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.opportunity-card h3 {
+  color: #064e3b;
+  margin-bottom: 8px;
+}
+
+.opportunity-card p {
+  color: #64748b;
+  font-size: 15px;
+}
