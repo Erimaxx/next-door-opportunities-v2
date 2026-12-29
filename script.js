@@ -27,7 +27,7 @@ const firebaseConfig = {
   projectId: "next-door-opportunities-a65f5",
   storageBucket: "next-door-opportunities-a65f5.firebasestorage.app",
   messagingSenderId: "289237564438",
-  appId: "1:237564438:web:ccef14ca7c16d9acda4937"
+  appId: "1:289237564438:web:ccef14ca7c16d9acda4937"
 };
 
 // INITIALIZE FIREBASE
