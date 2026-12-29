@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover opportunities that help you learn, earn and thrive.">
+  <meta name="theme-color" content="#087f5b">
+
+  <title>Next Door Opportunities</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <header>
+    <nav class="navbar">
+      <a href="#" class="logo">
+        Next Door<span>Opportunities.</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#opportunities">Opportunities</a>
+        <a href="#about">About</a>
+        <button id="loginBtn">Log In</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero" id="home">
+
+      <p class="eyebrow">
+        DISCOVER. LEARN. GROW.
+      </p>
+
+      <h1>
+        Big opportunities.
+        <span>Closer than you think.</span>
+      </h1>
+
+      <p class="hero-description">
+        Your next scholarship, career breakthrough or
+        life-changing opportunity could be right next door.
+        Discover opportunities that help you learn, earn
+        and thrive.
+      </p>
+
+      <a href="#opportunities" class="primary-btn">
+        Explore Opportunities
+      </a>
+
+    </section>
+
+    <section class="opportunities" id="opportunities">
+
+      <h2>Find your next big opportunity</h2>
+
+      <p>Explore possibilities that match your ambition.</p>
+
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search opportunities..."
+      >
+
+      <div class="categories">
+
+        <button data-category="scholarships">
+          🎓 Scholarships
+        </button>
+
+        <button data-category="grants">
+          💰 Grants & Fellowships
+        </button>
+
+        <button data-category="internships">
+          💼 Internships
+        </button>
+
+        <button data-category="jobs">
+          🌍 Remote Jobs
+        </button>
+
+        <button data-category="learning">
+          📚 Learning
+        </button>
+
+        <button data-category="community">
+          🤝 Community
+        </button>
+
+      </div>
+
+      <div id="opportunityList"></div>
+
+    </section>
+
+    <section class="about" id="about">
+
+      <h2>A world of possibilities awaits.</h2>
+
+      <p>
+        We believe talent is everywhere and opportunity
+        should be too. Next Door Opportunities exists to
+        connect African students, graduates and young
+        professionals with opportunities that can
+        transform their lives.
+      </p>
+
+    </section>
+
+  </main>
+
+  <footer>
+
+    <h3>Next Door Opportunities.</h3>
+
+    <p>Discover. Learn. Grow.</p>
+
+    <p>
+      © <span id="year"></span>
+      Next Door Opportunities.
+    </p>
+
+  </footer>
+
+</body>
+
+</html>
