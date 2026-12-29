@@ -11,6 +11,14 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 // FIREBASE CONFIGURATION
 
 const firebaseConfig = {
@@ -19,13 +27,14 @@ const firebaseConfig = {
   projectId: "next-door-opportunities-a65f5",
   storageBucket: "next-door-opportunities-a65f5.firebasestorage.app",
   messagingSenderId: "289237564438",
-  appId: "1:289237564438:web:ccef14ca7c16d9acda4937"
+  appId: "1:237564438:web:ccef14ca7c16d9acda4937"
 };
 
 // INITIALIZE FIREBASE
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 // OPPORTUNITY DATA
 
@@ -70,67 +79,63 @@ const opportunities = [
 
 // WEBSITE ELEMENTS
 
-const opportunityList =
-  document.getElementById("opportunityList");
-
-const searchInput =
-  document.getElementById("searchInput");
-
-const categoryButtons =
-  document.querySelectorAll("[data-category]");
-
-const loginBtn =
-  document.getElementById("loginBtn");
+const opportunityList = document.getElementById("opportunityList");
+const searchInput = document.getElementById("searchInput");
+const categoryButtons = document.querySelectorAll("[data-category]");
+const loginBtn = document.getElementById("loginBtn");
 
 // AUTHENTICATION ELEMENTS
 
-const authModal =
-  document.getElementById("authModal");
-
-const authTitle =
-  document.getElementById("authTitle");
-
-const authSubtitle =
-  document.getElementById("authSubtitle");
-
-const authForm =
-  document.getElementById("authForm");
-
-const fullName =
-  document.getElementById("fullName");
-
-const email =
-  document.getElementById("authEmail");
-
-const password =
-  document.getElementById("authPassword");
-
-const userRole =
-  document.getElementById("userRole");
-
-const authSubmit =
-  document.getElementById("authSubmit");
-
-const switchAuth =
-  document.getElementById("switchAuth");
-
-const switchText =
-  document.getElementById("switchText");
-
-const authMessage =
-  document.getElementById("authMessage");
-
-const forgotPassword =
-  document.getElementById("forgotPassword");
+const authModal = document.getElementById("authModal");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const authForm = document.getElementById("authForm");
+const fullName = document.getElementById("fullName");
+const email = document.getElementById("authEmail");
+const password = document.getElementById("authPassword");
+const userRole = document.getElementById("userRole");
+const authSubmit = document.getElementById("authSubmit");
+const switchAuth = document.getElementById("switchAuth");
+const switchText = document.getElementById("switchText");
+const authMessage = document.getElementById("authMessage");
+const forgotPassword = document.getElementById("forgotPassword");
 
 let activeCategory = "";
 let isRegistering = false;
 
+// SAVE USER PROFILE TO FIRESTORE
+
+async function saveUserProfile(user, name, role) {
+  const userRef = doc(db, "users", user.uid);
+
+  const userSnapshot = await getDoc(userRef);
+
+  if (!userSnapshot.exists()) {
+    await setDoc(userRef, {
+      uid: user.uid,
+      fullName: name || user.displayName || "",
+      email: user.email,
+      role: role,
+      accountStatus: role === "provider" ? "pending" : "active",
+      createdAt: serverTimestamp()
+    });
+  }
+
+  return userSnapshot.exists()
+    ? userSnapshot.data()
+    : {
+        uid: user.uid,
+        fullName: name || user.displayName || "",
+        email: user.email,
+        role: role,
+        accountStatus: role === "provider" ? "pending" : "active"
+      };
+}
+
 // DISPLAY OPPORTUNITIES
 
 function displayOpportunities() {
-  const searchTerm =
-    searchInput.value.trim().toLowerCase();
+  const searchTerm = searchInput.value.trim().toLowerCase();
 
   const filtered = opportunities.filter(item => {
     const matchesSearch =
@@ -139,8 +144,7 @@ function displayOpportunities() {
         .includes(searchTerm);
 
     const matchesCategory =
-      !activeCategory ||
-      item.category === activeCategory;
+      !activeCategory || item.category === activeCategory;
 
     return matchesSearch && matchesCategory;
   });
@@ -149,9 +153,7 @@ function displayOpportunities() {
 
   if (filtered.length === 0) {
     const message = document.createElement("p");
-    message.textContent =
-      "No matching opportunities found.";
-
+    message.textContent = "No matching opportunities found.";
     opportunityList.appendChild(message);
     return;
   }
@@ -195,12 +197,9 @@ categoryButtons.forEach(button => {
   });
 });
 
-searchInput.addEventListener(
-  "input",
-  displayOpportunities
-);
+searchInput.addEventListener("input", displayOpportunities);
 
-// OPEN LOGIN
+// OPEN LOGIN OR LOG OUT
 
 loginBtn.addEventListener("click", async () => {
   if (auth.currentUser) {
@@ -219,11 +218,10 @@ loginBtn.addEventListener("click", async () => {
 
 // CLOSE LOGIN WINDOW
 
-document.getElementById("closeAuth")
-  .addEventListener("click", () => {
-    authModal.hidden = true;
-    authMessage.textContent = "";
-  });
+document.getElementById("closeAuth").addEventListener("click", () => {
+  authModal.hidden = true;
+  authMessage.textContent = "";
+});
 
 authModal.addEventListener("click", event => {
   if (event.target === authModal) {
@@ -250,9 +248,7 @@ switchAuth.addEventListener("click", () => {
     isRegistering ? "new-password" : "current-password";
 
   authTitle.textContent =
-    isRegistering
-      ? "Create your account"
-      : "Welcome back!";
+    isRegistering ? "Create your account" : "Welcome back!";
 
   authSubtitle.textContent =
     isRegistering
@@ -299,10 +295,14 @@ function getErrorMessage(error) {
       "Too many attempts. Please try again later.",
 
     "auth/network-request-failed":
-      "Network problem. Check your internet connection."
+      "Network problem. Check your internet connection.",
+
+    "permission-denied":
+      "Database permission denied. Please check your Firestore rules."
   };
 
   return messages[error.code] ||
+    error.message ||
     "Something went wrong. Please try again.";
 }
 
@@ -323,35 +323,42 @@ authForm.addEventListener("submit", async event => {
         throw new Error("Please complete all required fields.");
       }
 
-      const result =
-        await createUserWithEmailAndPassword(
-          auth,
-          email.value.trim(),
-          password.value
-        );
-
-      await updateProfile(result.user, {
-        displayName: name
-      });
-
-      authMessage.textContent =
-        "Account created successfully!";
-
-      authModal.hidden = true;
-      alert("Welcome to Next Door Opportunities, " + name + "!");
-
-    } else {
-      await signInWithEmailAndPassword(
+      const result = await createUserWithEmailAndPassword(
         auth,
         email.value.trim(),
         password.value
       );
 
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+      await saveUserProfile(result.user, name, role);
+
       authModal.hidden = true;
+      authForm.reset();
+
+      alert("Welcome to Next Door Opportunities, " + name + "!");
+
+    } else {
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email.value.trim(),
+        password.value
+      );
+
+      // Your existing account was registered as a Student.
+      await saveUserProfile(
+        result.user,
+        result.user.displayName || "",
+        "student"
+      );
+
+      authModal.hidden = true;
+      authForm.reset();
+
       alert("Welcome back!");
     }
-
-    authForm.reset();
 
   } catch (error) {
     authMessage.textContent =
