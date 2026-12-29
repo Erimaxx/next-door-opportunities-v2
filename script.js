@@ -107,29 +107,24 @@ let isRegistering = false;
 
 async function saveUserProfile(user, name, role) {
   const userRef = doc(db, "users", user.uid);
-
   const userSnapshot = await getDoc(userRef);
 
   if (!userSnapshot.exists()) {
-    await setDoc(userRef, {
+    const profile = {
       uid: user.uid,
       fullName: name || user.displayName || "",
       email: user.email,
       role: role,
       accountStatus: role === "provider" ? "pending" : "active",
       createdAt: serverTimestamp()
-    });
+    };
+
+    await setDoc(userRef, profile);
+
+    return profile;
   }
 
-  return userSnapshot.exists()
-    ? userSnapshot.data()
-    : {
-        uid: user.uid,
-        fullName: name || user.displayName || "",
-        email: user.email,
-        role: role,
-        accountStatus: role === "provider" ? "pending" : "active"
-      };
+  return userSnapshot.data();
 }
 
 // DISPLAY OPPORTUNITIES
@@ -298,7 +293,7 @@ function getErrorMessage(error) {
       "Network problem. Check your internet connection.",
 
     "permission-denied":
-      "Database permission denied. Please check your Firestore rules."
+      "Database permission denied. Please check your Firestore security rules."
   };
 
   return messages[error.code] ||
@@ -347,7 +342,7 @@ authForm.addEventListener("submit", async event => {
         password.value
       );
 
-      // Your existing account was registered as a Student.
+      // Create the Firestore profile for your existing Student account.
       await saveUserProfile(
         result.user,
         result.user.displayName || "",
