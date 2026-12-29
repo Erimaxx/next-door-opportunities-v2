@@ -128,7 +128,79 @@
     </p>
 
   </footer>
+<!-- Authentication Modal -->
 
+<div id="authModal" class="auth-modal" hidden>
+
+  <div class="auth-card">
+
+    <button id="closeAuth" class="close-auth"
+      aria-label="Close">×</button>
+
+    <h2 id="authTitle">Welcome back!</h2>
+
+    <p id="authSubtitle">
+      Log in to continue your journey.
+    </p>
+
+    <form id="authForm">
+
+      <input
+        type="text"
+        id="fullName"
+        placeholder="Full name"
+        autocomplete="name"
+        hidden
+      >
+
+      <input
+        type="email"
+        id="authEmail"
+        placeholder="Email address"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        type="password"
+        id="authPassword"
+        placeholder="Password"
+        autocomplete="current-password"
+        minlength="6"
+        required
+      >
+
+      <select id="userRole" hidden>
+        <option value="">I am a...</option>
+        <option value="student">Student</option>
+        <option value="jobseeker">Job Seeker</option>
+        <option value="provider">
+          Opportunity Provider
+        </option>
+      </select>
+
+      <button type="submit" id="authSubmit">
+        Log In
+      </button>
+
+    </form>
+
+    <button id="forgotPassword" class="text-btn">
+      Forgot password?
+    </button>
+
+    <p id="authMessage" role="status"></p>
+
+    <p id="switchText">
+      Don't have an account?
+      <button id="switchAuth" class="text-btn">
+        Sign Up
+      </button>
+    </p>
+
+  </div>
+
+</div>
 </body>
 
 </html>
