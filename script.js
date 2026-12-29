@@ -131,10 +131,88 @@ searchInput.addEventListener(
   "input",
   displayOpportunities
 );
+const authModal = document.getElementById("authModal");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const authForm = document.getElementById("authForm");
+const fullName = document.getElementById("fullName");
+const userRole = document.getElementById("userRole");
+const password = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const switchAuth = document.getElementById("switchAuth");
+const switchText = document.getElementById("switchText");
+const authMessage = document.getElementById("authMessage");
+
+let isRegistering = false;
 
 loginBtn.addEventListener("click", () => {
-  alert("Login system coming in the next stage.");
+  authModal.hidden = false;
 });
+
+document.getElementById("closeAuth")
+  .addEventListener("click", () => {
+    authModal.hidden = true;
+  });
+
+authModal.addEventListener("click", event => {
+  if (event.target === authModal) {
+    authModal.hidden = true;
+  }
+});
+
+switchAuth.addEventListener("click", () => {
+
+  isRegistering = !isRegistering;
+
+  authForm.reset();
+  authMessage.textContent = "";
+
+  fullName.hidden = !isRegistering;
+  fullName.required = isRegistering;
+
+  userRole.hidden = !isRegistering;
+  userRole.required = isRegistering;
+
+  password.autocomplete = isRegistering
+    ? "new-password"
+    : "current-password";
+
+  authTitle.textContent = isRegistering
+    ? "Create your account"
+    : "Welcome back!";
+
+  authSubtitle.textContent = isRegistering
+    ? "Your next big opportunity starts here."
+    : "Log in to continue your journey.";
+
+  authSubmit.textContent = isRegistering
+    ? "Create Account"
+    : "Log In";
+
+  document.getElementById("forgotPassword").hidden =
+    isRegistering;
+
+  switchText.firstChild.textContent = isRegistering
+    ? "Already have an account? "
+    : "Don't have an account? ";
+
+  switchAuth.textContent = isRegistering
+    ? "Log In"
+    : "Sign Up";
+});
+
+authForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  authMessage.textContent =
+    "Firebase authentication will be connected next.";
+});
+
+document.getElementById("forgotPassword")
+  .addEventListener("click", () => {
+    authMessage.textContent =
+      "Password recovery will be available after Firebase setup.";
+  });
 
 document.getElementById("year").textContent =
   new Date().getFullYear();
