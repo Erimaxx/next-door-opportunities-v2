@@ -1,3 +1,34 @@
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKry5ngdmCw5ICEGDSq6e9dwbJUD9nr08",
+  authDomain: "next-door-opportunities-a65f5.firebaseapp.com",
+  projectId: "next-door-opportunities-a65f5",
+  storageBucket: "next-door-opportunities-a65f5.firebasestorage.app",
+  messagingSenderId: "289237564438",
+  appId: "1:289237564438:web:ccef14ca7c16d9acda4937"
+};
+
+// INITIALIZE FIREBASE
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// OPPORTUNITY DATA
+
 const opportunities = [
   {
     title: "Scholarships",
@@ -37,30 +68,71 @@ const opportunities = [
   }
 ];
 
-const opportunityList = document.getElementById(
-  "opportunityList"
-);
+// WEBSITE ELEMENTS
 
-const searchInput = document.getElementById(
-  "searchInput"
-);
+const opportunityList =
+  document.getElementById("opportunityList");
 
-const categoryButtons = document.querySelectorAll(
-  "[data-category]"
-);
+const searchInput =
+  document.getElementById("searchInput");
 
-const loginBtn = document.getElementById("loginBtn");
+const categoryButtons =
+  document.querySelectorAll("[data-category]");
+
+const loginBtn =
+  document.getElementById("loginBtn");
+
+// AUTHENTICATION ELEMENTS
+
+const authModal =
+  document.getElementById("authModal");
+
+const authTitle =
+  document.getElementById("authTitle");
+
+const authSubtitle =
+  document.getElementById("authSubtitle");
+
+const authForm =
+  document.getElementById("authForm");
+
+const fullName =
+  document.getElementById("fullName");
+
+const email =
+  document.getElementById("authEmail");
+
+const password =
+  document.getElementById("authPassword");
+
+const userRole =
+  document.getElementById("userRole");
+
+const authSubmit =
+  document.getElementById("authSubmit");
+
+const switchAuth =
+  document.getElementById("switchAuth");
+
+const switchText =
+  document.getElementById("switchText");
+
+const authMessage =
+  document.getElementById("authMessage");
+
+const forgotPassword =
+  document.getElementById("forgotPassword");
 
 let activeCategory = "";
+let isRegistering = false;
+
+// DISPLAY OPPORTUNITIES
 
 function displayOpportunities() {
-
-  const searchTerm = searchInput.value
-    .trim()
-    .toLowerCase();
+  const searchTerm =
+    searchInput.value.trim().toLowerCase();
 
   const filtered = opportunities.filter(item => {
-
     const matchesSearch =
       `${item.title} ${item.description}`
         .toLowerCase()
@@ -77,7 +149,6 @@ function displayOpportunities() {
 
   if (filtered.length === 0) {
     const message = document.createElement("p");
-
     message.textContent =
       "No matching opportunities found.";
 
@@ -86,9 +157,7 @@ function displayOpportunities() {
   }
 
   filtered.forEach(item => {
-
     const card = document.createElement("article");
-
     card.className = "opportunity-card";
 
     const icon = document.createElement("div");
@@ -102,15 +171,14 @@ function displayOpportunities() {
     description.textContent = item.description;
 
     card.append(icon, title, description);
-
     opportunityList.appendChild(card);
   });
 }
 
+// CATEGORY FILTERS
+
 categoryButtons.forEach(button => {
-
   button.addEventListener("click", () => {
-
     const category = button.dataset.category;
 
     activeCategory =
@@ -131,37 +199,42 @@ searchInput.addEventListener(
   "input",
   displayOpportunities
 );
-const authModal = document.getElementById("authModal");
-const authTitle = document.getElementById("authTitle");
-const authSubtitle = document.getElementById("authSubtitle");
-const authForm = document.getElementById("authForm");
-const fullName = document.getElementById("fullName");
-const userRole = document.getElementById("userRole");
-const password = document.getElementById("authPassword");
-const authSubmit = document.getElementById("authSubmit");
-const switchAuth = document.getElementById("switchAuth");
-const switchText = document.getElementById("switchText");
-const authMessage = document.getElementById("authMessage");
 
-let isRegistering = false;
+// OPEN LOGIN
 
-loginBtn.addEventListener("click", () => {
+loginBtn.addEventListener("click", async () => {
+  if (auth.currentUser) {
+    try {
+      await signOut(auth);
+      alert("You have successfully logged out.");
+    } catch (error) {
+      alert("Unable to log out. Please try again.");
+    }
+    return;
+  }
+
   authModal.hidden = false;
+  authMessage.textContent = "";
 });
+
+// CLOSE LOGIN WINDOW
 
 document.getElementById("closeAuth")
   .addEventListener("click", () => {
     authModal.hidden = true;
+    authMessage.textContent = "";
   });
 
 authModal.addEventListener("click", event => {
   if (event.target === authModal) {
     authModal.hidden = true;
+    authMessage.textContent = "";
   }
 });
 
-switchAuth.addEventListener("click", () => {
+// SWITCH LOGIN AND REGISTRATION
 
+switchAuth.addEventListener("click", () => {
   isRegistering = !isRegistering;
 
   authForm.reset();
@@ -173,48 +246,163 @@ switchAuth.addEventListener("click", () => {
   userRole.hidden = !isRegistering;
   userRole.required = isRegistering;
 
-  password.autocomplete = isRegistering
-    ? "new-password"
-    : "current-password";
+  password.autocomplete =
+    isRegistering ? "new-password" : "current-password";
 
-  authTitle.textContent = isRegistering
-    ? "Create your account"
-    : "Welcome back!";
+  authTitle.textContent =
+    isRegistering
+      ? "Create your account"
+      : "Welcome back!";
 
-  authSubtitle.textContent = isRegistering
-    ? "Your next big opportunity starts here."
-    : "Log in to continue your journey.";
+  authSubtitle.textContent =
+    isRegistering
+      ? "Your next big opportunity starts here."
+      : "Log in to continue your journey.";
 
-  authSubmit.textContent = isRegistering
-    ? "Create Account"
-    : "Log In";
+  authSubmit.textContent =
+    isRegistering ? "Create Account" : "Log In";
 
-  document.getElementById("forgotPassword").hidden =
-    isRegistering;
+  forgotPassword.hidden = isRegistering;
 
-  switchText.firstChild.textContent = isRegistering
-    ? "Already have an account? "
-    : "Don't have an account? ";
+  switchText.firstChild.textContent =
+    isRegistering
+      ? "Already have an account? "
+      : "Don't have an account? ";
 
-  switchAuth.textContent = isRegistering
-    ? "Log In"
-    : "Sign Up";
+  switchAuth.textContent =
+    isRegistering ? "Log In" : "Sign Up";
 });
 
-authForm.addEventListener("submit", event => {
+// FRIENDLY ERROR MESSAGES
+
+function getErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use":
+      "This email already has an account. Please log in.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/weak-password":
+      "Your password must contain at least 6 characters.",
+
+    "auth/invalid-credential":
+      "Incorrect email or password. Please try again.",
+
+    "auth/user-not-found":
+      "No account was found with this email.",
+
+    "auth/wrong-password":
+      "Incorrect password. Please try again.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later.",
+
+    "auth/network-request-failed":
+      "Network problem. Check your internet connection."
+  };
+
+  return messages[error.code] ||
+    "Something went wrong. Please try again.";
+}
+
+// REGISTER AND LOG IN
+
+authForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  authMessage.textContent =
-    "Firebase authentication will be connected next.";
+  authSubmit.disabled = true;
+  authMessage.textContent = "Please wait...";
+
+  try {
+    if (isRegistering) {
+      const name = fullName.value.trim();
+      const role = userRole.value;
+
+      if (!name || !role) {
+        throw new Error("Please complete all required fields.");
+      }
+
+      const result =
+        await createUserWithEmailAndPassword(
+          auth,
+          email.value.trim(),
+          password.value
+        );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+      authMessage.textContent =
+        "Account created successfully!";
+
+      authModal.hidden = true;
+      alert("Welcome to Next Door Opportunities, " + name + "!");
+
+    } else {
+      await signInWithEmailAndPassword(
+        auth,
+        email.value.trim(),
+        password.value
+      );
+
+      authModal.hidden = true;
+      alert("Welcome back!");
+    }
+
+    authForm.reset();
+
+  } catch (error) {
+    authMessage.textContent =
+      error.message.startsWith("Please complete")
+        ? error.message
+        : getErrorMessage(error);
+
+  } finally {
+    authSubmit.disabled = false;
+  }
 });
 
-document.getElementById("forgotPassword")
-  .addEventListener("click", () => {
+// PASSWORD RECOVERY
+
+forgotPassword.addEventListener("click", async () => {
+  const emailAddress = email.value.trim();
+
+  if (!emailAddress) {
     authMessage.textContent =
-      "Password recovery will be available after Firebase setup.";
-  });
+      "Enter your email address first.";
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, emailAddress);
+
+    authMessage.textContent =
+      "Password reset instructions have been sent to your email.";
+
+  } catch (error) {
+    authMessage.textContent = getErrorMessage(error);
+  }
+});
+
+// AUTHENTICATION STATE
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    loginBtn.textContent = "Log Out";
+    loginBtn.setAttribute("aria-label", "Log out");
+  } else {
+    loginBtn.textContent = "Log In";
+    loginBtn.setAttribute("aria-label", "Log in");
+  }
+});
+
+// COPYRIGHT YEAR
 
 document.getElementById("year").textContent =
   new Date().getFullYear();
+
+// INITIALIZE WEBSITE
 
 displayOpportunities();
